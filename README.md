@@ -51,7 +51,3 @@ Prof. S. S. Patwardhan
 Installation
 
 Installation instructions will be added as the project development progresses.
-
-
-
-

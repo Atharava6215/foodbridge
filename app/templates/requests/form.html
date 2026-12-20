@@ -1,0 +1,26 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}New request - FoodBridge{% endblock %}
+
+{% macro field(f) %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {{ f(class=("form-select" if f.type == "SelectField" else "form-control") ~ (" is-invalid" if f.errors else "")) }}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% block panel %}
+<h2 class="h4 mb-3">Post a food requirement</h2>
+<div class="card shadow-sm" style="max-width:640px;"><div class="card-body p-4">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.category_id) }}
+    {{ field(form.item_name) }}
+    <div class="row"><div class="col-md-6">{{ field(form.quantity) }}</div><div class="col-md-6">{{ field(form.unit) }}</div></div>
+    <div class="row"><div class="col-md-6">{{ field(form.priority) }}</div><div class="col-md-6">{{ field(form.required_by) }}</div></div>
+    {{ field(form.notes) }}
+    <button class="btn btn-fb">Post request</button>
+    <a href="{{ url_for('requests.ngo_list') }}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

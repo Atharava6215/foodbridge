@@ -1,0 +1,96 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Wastage tracker - FoodBridge{% endblock %}
+
+{% macro field(f) %}
+  <div class="mb-2">
+    {{ f.label(class="form-label small mb-0") }}
+    {{ f(class=("form-select" if f.type == "SelectField" else "form-control") ~ " form-control-sm" ~ (" is-invalid" if f.errors else "")) }}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% block panel %}
+<h2 class="h4 mb-3">Food wastage tracker</h2>
+<div class="alert alert-warning small">
+  Leftover food is <strong>not</strong> automatically safe to donate. Follow proper food-safety practice before
+  any leftover food is shared. This page only records what happened.
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card h-100"><div class="card-body"><div class="small text-muted">Prepared (30 days)</div><div class="stat-value">{{ s.total_prepared }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card stat-blue h-100"><div class="card-body"><div class="small text-muted">Served</div><div class="stat-value">{{ s.total_served }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card stat-orange h-100"><div class="card-body"><div class="small text-muted">Not served</div><div class="stat-value">{{ s.unserved }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card stat-orange h-100"><div class="card-body"><div class="small text-muted">Wastage share</div><div class="stat-value">{{ s.percent }}%</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Daily prepared vs served</div><div class="card-body"><canvas id="dailyChart" height="200"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Daily leftover quantity</div><div class="card-body"><canvas id="leftChart" height="200"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Monthly unserved meals</div><div class="card-body"><canvas id="monthChart" height="200"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold">Meal demand trend (served)</div><div class="card-body"><canvas id="demandChart" height="200"></canvas></div></div></div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">Add a record</div>
+  <div class="card-body">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row">
+        <div class="col-md-3">{{ field(form.record_date) }}</div>
+        <div class="col-md-5">{{ field(form.meal_name) }}</div>
+        <div class="col-md-2">{{ field(form.meals_prepared) }}</div>
+        <div class="col-md-2">{{ field(form.meals_served) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-3">{{ field(form.leftover_qty) }}</div>
+        <div class="col-md-3">{{ field(form.discarded_qty) }}</div>
+        <div class="col-md-2">{{ field(form.unit) }}</div>
+        <div class="col-md-4">{{ field(form.reason) }}</div>
+      </div>
+      <button class="btn btn-fb btn-sm">Save record</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+      <thead><tr><th>Date</th><th>Meal</th><th>Prepared</th><th>Served</th><th>Leftover</th><th>Discarded</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for r in pagination.items %}
+          <tr><td>{{ r.record_date }}</td><td>{{ r.meal_name }}</td><td>{{ r.meals_prepared }}</td><td>{{ r.meals_served }}</td>
+              <td>{{ '%g' % r.leftover_qty }} {{ r.unit }}</td><td>{{ '%g' % r.discarded_qty }} {{ r.unit }}</td><td class="small">{{ r.reason or '-' }}</td></tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-white d-flex justify-content-between">
+    <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    <div>
+      {% if pagination.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ pagination.prev_num }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ pagination.next_num }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const opts = { scales: { y: { beginAtZero: true } } };
+  new Chart(document.getElementById('dailyChart'), { type: 'bar',
+    data: { labels: {{ chart.days|tojson }}, datasets: [
+      { label: 'Prepared', data: {{ chart.prepared|tojson }}, backgroundColor: '#f57c00' },
+      { label: 'Served', data: {{ chart.served|tojson }}, backgroundColor: '#2e7d32' }] }, options: opts });
+  new Chart(document.getElementById('leftChart'), { type: 'line',
+    data: { labels: {{ chart.days|tojson }}, datasets: [{ label: 'Leftover', data: {{ chart.leftover|tojson }}, borderColor: '#c62828', tension: .2 }] }, options: opts });
+  new Chart(document.getElementById('monthChart'), { type: 'bar',
+    data: { labels: {{ chart.months|tojson }}, datasets: [{ label: 'Unserved meals', data: {{ chart.unserved|tojson }}, backgroundColor: '#8e24aa' }] }, options: opts });
+  new Chart(document.getElementById('demandChart'), { type: 'line',
+    data: { labels: {{ chart.demand_days|tojson }}, datasets: [{ label: 'Meals served', data: {{ chart.demand|tojson }}, borderColor: '#0288d1', tension: .2 }] }, options: opts });
+</script>
+{% endblock %}

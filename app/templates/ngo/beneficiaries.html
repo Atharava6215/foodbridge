@@ -1,0 +1,33 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Beneficiaries - FoodBridge{% endblock %}
+{% block panel %}
+<h2 class="h4 mb-3">Beneficiaries</h2>
+<div class="alert alert-info small">
+  For people who have no smartphone. Store only a name or nickname and an optional dietary note.
+  Do not enter phone numbers, addresses or ID numbers.
+</div>
+<div class="card shadow-sm mb-4" style="max-width:640px;">
+  <div class="card-body">
+    <form method="post" class="row g-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-5"><input name="display_name" class="form-control" placeholder="Name or nickname" maxlength="100" required></div>
+      <div class="col-md-5"><input name="dietary_notes" class="form-control" placeholder="Dietary note (optional)" maxlength="255"></div>
+      <div class="col-md-2"><button class="btn btn-fb w-100">Add</button></div>
+    </form>
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Code</th><th>Name</th><th>Has own login</th><th>Dietary note</th></tr></thead>
+      <tbody>
+        {% for p in people %}
+          <tr><td>{{ p.code }}</td><td>{{ p.display_name }}</td><td>{{ 'Yes' if p.user_id else 'No' }}</td><td class="small">{{ p.dietary_notes or '-' }}</td></tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No beneficiaries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

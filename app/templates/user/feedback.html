@@ -1,0 +1,41 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Feedback - FoodBridge{% endblock %}
+{% block panel %}
+<h2 class="h4 mb-3">Meal feedback</h2>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Meals waiting for your feedback</div>
+  <ul class="list-group list-group-flush">
+    {% for m in pending %}
+      <li class="list-group-item">
+        <div class="fw-semibold mb-2">{{ m.menu_date }} &middot; <span class="text-capitalize">{{ m.meal_type }}</span>: {{ m.final_option.name if m.final_option else m.title }}</div>
+        <form method="post" action="{{ url_for('user.feedback_submit', menu_id=m.id) }}" class="row g-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-6 col-md-2">
+            <select name="rating" class="form-select form-select-sm" required>
+              <option value="">Stars</option>
+              {% for i in [5,4,3,2,1] %}<option value="{{ i }}">{{ '★' * i }}</option>{% endfor %}
+            </select></div>
+          <div class="col-6 col-md-2">
+            <select name="taste" class="form-select form-select-sm" required>
+              <option value="">Taste</option><option value="good">Good</option><option value="average">Average</option><option value="poor">Poor</option>
+            </select></div>
+          <div class="col-6 col-md-2">
+            <select name="spice" class="form-select form-select-sm" required>
+              <option value="">Spice</option><option value="too_mild">Too mild</option><option value="just_right">Just right</option><option value="too_spicy">Too spicy</option>
+            </select></div>
+          <div class="col-6 col-md-2">
+            <select name="quantity" class="form-select form-select-sm" required>
+              <option value="">Quantity</option><option value="too_little">Too little</option><option value="enough">Enough</option><option value="too_much">Too much</option>
+            </select></div>
+          <div class="col-md-3"><input name="comment" class="form-control form-control-sm" maxlength="500" placeholder="Comment (optional)"></div>
+          <div class="col-md-1"><button class="btn btn-sm btn-fb w-100">Send</button></div>
+        </form>
+      </li>
+    {% else %}
+      <li class="list-group-item text-center text-muted py-4">No meals waiting for feedback.</li>
+    {% endfor %}
+  </ul>
+</div>
+<p class="small text-muted">Please do not write personal details such as phone numbers in comments.</p>
+{% endblock %}

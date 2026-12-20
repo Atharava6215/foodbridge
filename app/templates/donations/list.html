@@ -1,0 +1,59 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}{{ title }} - FoodBridge{% endblock %}
+
+{% block panel %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">{{ title }}</h2>
+  {% if mode == 'donor' %}<a href="{{ url_for('donations.donor_new') }}" class="btn btn-fb">New donation</a>{% endif %}
+</div>
+
+{% if mode == 'available' %}
+  <div class="alert alert-info small">Only unexpired listings are shown. Pickup address and window are shared after you accept.</div>
+{% endif %}
+
+{% if statuses %}
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if not status else '' }}" href="{{ url_for(endpoint) }}">All</a></li>
+  {% for s in statuses %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == s else '' }}" href="{{ url_for(endpoint, status=s) }}">{{ s }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr>
+        <th>Food</th><th>Category</th><th>Quantity</th>
+        {% if mode == 'admin' %}<th>Donor</th>{% endif %}
+        <th>Pickup deadline</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for d in pagination.items %}
+          <tr>
+            <td class="fw-semibold">{{ d.food_name }}<div class="small text-muted">{{ d.food_type }}</div></td>
+            <td>{{ d.category.name }}</td>
+            <td>{{ '%g' % d.quantity }} {{ d.unit }}</td>
+            {% if mode == 'admin' %}<td class="small">{{ d.donor.user.full_name }}</td>{% endif %}
+            <td class="small">{{ d.pickup_deadline.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{{ status_badge(d.status) }}</td>
+            <td><a class="btn btn-sm btn-outline-success" href="{{ url_for('donations.detail', donation_id=d.id) }}">Open</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">Nothing to show here yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+    <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    <div>
+      {% if pagination.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for(endpoint, status=status, page=pagination.prev_num) }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for(endpoint, status=status, page=pagination.next_num) }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

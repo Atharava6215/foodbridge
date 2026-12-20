@@ -1,0 +1,22 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}My complaints - FoodBridge{% endblock %}
+{% block panel %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">My complaints</h2>
+  <a href="{{ url_for('complaints.new') }}" class="btn btn-fb">New complaint</a>
+</div>
+{% for c in pagination.items %}
+  <div class="card shadow-sm mb-2">
+    <div class="card-body">
+      <div class="d-flex justify-content-between">
+        <span class="fw-semibold">{{ c.subject }}</span>
+        <span class="badge text-bg-{{ {'open':'warning','in_review':'info','resolved':'success'}[c.status] }}">{{ c.status.replace('_', ' ') }}</span>
+      </div>
+      <p class="small mb-1 mt-2" style="white-space:pre-wrap;">{{ c.body }}</p>
+      <div class="small text-muted">{{ c.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">You have not sent any complaints.</div>
+{% endfor %}
+{% endblock %}

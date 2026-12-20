@@ -1,0 +1,23 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Report a problem - FoodBridge{% endblock %}
+{% block panel %}
+<h2 class="h4 mb-3">Report a problem</h2>
+<div class="card shadow-sm" style="max-width:640px;"><div class="card-body p-4">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.subject.label(class="form-label") }}
+      {{ form.subject(class="form-control" ~ (" is-invalid" if form.subject.errors else "")) }}
+      {% for e in form.subject.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="mb-3">
+      {{ form.body.label(class="form-label") }}
+      {{ form.body(class="form-control" ~ (" is-invalid" if form.body.errors else ""), rows=5) }}
+      {% for e in form.body.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <button class="btn btn-fb">Send</button>
+    <a href="{{ url_for('complaints.mine') }}" class="btn btn-outline-secondary">My complaints</a>
+  </form>
+  <p class="small text-muted mt-3 mb-0">Do not include passwords or ID numbers.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{# Sidebar link. If endpoint is empty the item is shown disabled ("soon"). #}
+{% macro nav_item(label, endpoint=None, active=False) %}
+  <li class="nav-item">
+    {% if endpoint %}
+      <a class="nav-link side-link {{ 'active' if active else '' }}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% else %}
+      <span class="nav-link side-link disabled">{{ label }} <span class="badge text-bg-light border ms-1">soon</span></span>
+    {% endif %}
+  </li>
+{% endmacro %}
+
+{# Dashboard stat card #}
+{% macro stat_card(key, label, value, note="", color="green") %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card stat-{{ color }} h-100">
+      <div class="card-body">
+        <div class="small text-muted">{{ label }}</div>
+        <div class="stat-value" data-stat="{{ key }}">{{ value }}</div>
+        {% if note %}<div class="small text-muted">{{ note }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# Coloured status badge for donations, NGOs, requests and menus #}
+{% macro status_badge(status) %}
+  {% set colors = {
+    'pending': 'warning', 'accepted': 'info', 'rejected': 'danger',
+    'ready for pickup': 'primary', 'collected': 'secondary',
+    'completed': 'success', 'cancelled': 'secondary', 'expired': 'dark',
+    'approved': 'success', 'open': 'success', 'fulfilled': 'success', 'closed': 'secondary',
+    'draft': 'secondary', 'voting_open': 'success', 'finalized': 'primary'
+  } %}
+  {% set label = {'voting_open': 'Voting open'}.get(status, status) %}
+  <span class="badge text-bg-{{ colors.get((status or '')|lower, 'secondary') }}">{{ label }}</span>
+{% endmacro %}

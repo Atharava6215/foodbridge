@@ -1,0 +1,119 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}{{ menu.title }} - FoodBridge{% endblock %}
+
+{% block panel %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="h4 mb-1">{{ menu.title }} {{ status_badge(menu.status) }}</h2>
+    <div class="text-muted small text-capitalize">{{ menu.meal_type }} &middot; {{ menu.menu_date }} &middot;
+      voting {{ menu.voting_start.strftime('%d %b %H:%M') }} to {{ menu.voting_end.strftime('%d %b %H:%M') }}</div>
+  </div>
+  <a href="{{ url_for('ngo.menus') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<div class="alert alert-warning small">
+  <strong>Note:</strong> Votes are a preference indicator, not a compulsory decision. Before finalising,
+  consider food budget, available ingredients, nutrition, allergies and dietary needs.
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">{{ menu.poll_question }}</div>
+      <ul class="list-group list-group-flush">
+        {% for r in rows %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <span>{{ r.option.name }}
+                {% if menu.final_option_id == r.option.id %}<span class="badge text-bg-primary ms-1">Final menu</span>{% endif %}</span>
+              <span class="small text-muted">{{ r.votes }} vote{{ '' if r.votes == 1 else 's' }} ({{ r.percent }}%)</span>
+            </div>
+            <div class="progress mt-1" style="height:8px;"><div class="progress-bar bg-success" style="width: {{ r.percent }}%"></div></div>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="card-footer bg-white small text-muted">Total votes: {{ total }} (staff-assisted: {{ staff_count }})</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Votes chart</div>
+      <div class="card-body"><canvas id="voteChart" height="220"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Spice preference</div>
+      <ul class="list-group list-group-flush">
+        {% for s in spice_rows %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ s.level }}</span><span class="small text-muted">{{ s.votes }} ({{ s.percent }}%)</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="card-footer bg-white small text-muted">Total answers: {{ spice_total }}</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Spice chart</div>
+      <div class="card-body"><canvas id="spiceChart" height="220"></canvas></div>
+    </div>
+  </div>
+</div>
+
+{% if menu.final_note %}<p class="small"><strong>Note on final menu:</strong> {{ menu.final_note }}</p>{% endif %}
+
+{% if menu.status == 'draft' %}
+  <form method="post" action="{{ url_for('ngo.menu_open', menu_id=menu.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-fb">Open poll for voting</button>
+  </form>
+{% elif menu.status == 'voting_open' %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-success" href="{{ url_for('ngo.menu_assist', menu_id=menu.id) }}">Staff-assisted voting</a>
+    <form method="post" action="{{ url_for('ngo.menu_close', menu_id=menu.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-warning">Close poll</button>
+    </form>
+  </div>
+{% elif menu.status == 'closed' %}
+  <div class="card shadow-sm" style="max-width:520px;">
+    <div class="card-body">
+      <h3 class="h6">Record the final menu</h3>
+      <form method="post" action="{{ url_for('ngo.menu_finalize', menu_id=menu.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="option_id" class="form-select mb-2" required>
+          {% for r in rows %}<option value="{{ r.option.id }}">{{ r.option.name }} ({{ r.votes }} votes)</option>{% endfor %}
+        </select>
+        <input name="note" class="form-control mb-2" maxlength="255" placeholder="Optional note (e.g. why this choice)">
+        <button class="btn btn-fb">Save final menu</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const colors = ['#2e7d32','#f57c00','#0288d1','#8e24aa','#c62828','#00897b','#6d4c41','#546e7a','#fbc02d','#7cb342'];
+  new Chart(document.getElementById('voteChart'), {
+    type: 'bar',
+    data: { labels: {{ chart.labels|tojson }},
+            datasets: [{ label: 'Votes', data: {{ chart.votes|tojson }}, backgroundColor: colors }] },
+    options: { plugins: { legend: { display: false } },
+               scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById('spiceChart'), {
+    type: 'doughnut',
+    data: { labels: {{ chart.spice_labels|tojson }},
+            datasets: [{ data: {{ chart.spice_votes|tojson }}, backgroundColor: ['#a5d6a7','#ffe082','#ffb74d','#e53935'] }] }
+  });
+</script>
+{% endblock %}
+

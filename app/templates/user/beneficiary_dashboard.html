@@ -1,0 +1,38 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}Beneficiary Dashboard - FoodBridge{% endblock %}
+{% block panel %}
+<h2 class="h4 mb-1">Beneficiary Dashboard</h2>
+<p class="text-muted">Welcome, {{ current_user.full_name }}.</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Open menu polls</div>
+  <ul class="list-group list-group-flush">
+    {% for i in items %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">{{ i.menu.title }} <span class="small text-muted text-capitalize">({{ i.menu.meal_type }}, {{ i.menu.menu_date }})</span></div>
+          <div class="small text-muted">Voting ends {{ i.menu.voting_end.strftime('%d %b %Y, %H:%M') }}</div>
+        </div>
+        {% if i.voted %}<span class="badge text-bg-success">You voted</span>
+        {% elif i.open %}<a class="btn btn-fb btn-sm" href="{{ url_for('user.vote', menu_id=i.menu.id) }}">Vote now</a>
+        {% else %}<span class="badge text-bg-secondary">Not open yet / ended</span>{% endif %}
+      </li>
+    {% else %}
+      <li class="list-group-item text-center text-muted py-4">No polls are open right now.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">Recent final menus</div>
+  <ul class="list-group list-group-flush">
+    {% for m in finals %}
+      <li class="list-group-item">{{ m.menu_date }} &middot; <span class="text-capitalize">{{ m.meal_type }}</span>:
+        <strong>{{ m.final_option.name if m.final_option else '-' }}</strong></li>
+    {% else %}
+      <li class="list-group-item text-center text-muted py-3">No final menus yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

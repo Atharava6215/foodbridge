@@ -1,0 +1,58 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}{{ title }} - FoodBridge{% endblock %}
+
+{% block panel %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">{{ title }}</h2>
+  {% if mode == 'ngo' %}<a href="{{ url_for('requests.new') }}" class="btn btn-fb">New request</a>{% endif %}
+</div>
+{% if mode == 'donor' %}
+  <div class="alert alert-info small">To help, list food under <strong>New donation</strong>. Approved NGOs will see it.</div>
+{% endif %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr>
+        {% if mode != 'ngo' %}<th>NGO</th>{% endif %}
+        <th>Item</th><th>Type</th><th>Quantity</th><th>Priority</th><th>Required by</th><th>Status</th>
+        {% if mode == 'ngo' %}<th></th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for r in pagination.items %}
+          <tr>
+            {% if mode != 'ngo' %}<td>{{ r.ngo.org_name }}</td>{% endif %}
+            <td class="fw-semibold">{{ r.item_name }}{% if r.notes %}<div class="small text-muted">{{ r.notes }}</div>{% endif %}</td>
+            <td>{{ r.category.name }}</td>
+            <td>{{ '%g' % r.quantity }} {{ r.unit }}</td>
+            <td><span class="badge text-bg-{{ {'urgent':'danger','high':'warning','medium':'info','low':'secondary'}[r.priority] }} text-capitalize">{{ r.priority }}</span></td>
+            <td>{{ r.required_by }}</td>
+            <td>{{ status_badge(r.status) }}</td>
+            {% if mode == 'ngo' %}
+            <td>
+              {% if r.status == 'open' %}
+                <form method="post" action="{{ url_for('requests.fulfilled', request_id=r.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Fulfilled</button></form>
+                <form method="post" action="{{ url_for('requests.cancel', request_id=r.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No requests to show.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-white d-flex justify-content-between">
+    <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    <div>
+      {% if pagination.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ pagination.prev_num }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ pagination.next_num }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

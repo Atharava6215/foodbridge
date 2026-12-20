@@ -1,0 +1,42 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import stat_card, status_badge %}
+{% block title %}Admin Dashboard - FoodBridge{% endblock %}
+
+{% block panel %}
+<h2 class="h4 mb-1">Admin Dashboard</h2>
+<p class="text-muted">Welcome, {{ current_user.full_name }}. These numbers come live from the database.</p>
+
+<div class="row g-3 mb-4">
+  {{ stat_card("users", "Registered users", stats.users, "Excluding admins") }}
+  {{ stat_card("ngos", "Total NGOs", stats.ngos, "", "blue") }}
+  {{ stat_card("pending_ngos", "Pending NGO approvals", stats.pending_ngos, "Need admin review", "orange") }}
+  {{ stat_card("donations", "Total donations", stats.donations) }}
+  {{ stat_card("completed", "Completed donations", stats.completed, "", "blue") }}
+  {{ stat_card("requests", "Active food requests", stats.requests, "", "orange") }}
+  {{ stat_card("votes", "Votes cast", stats.votes, "All polls") }}
+  {{ stat_card("open_polls", "Open polls", stats.open_polls, "", "blue") }}
+  {{ stat_card("wastage", "Wastage share", stats.wastage_percent ~ "%", "Prepared vs served", "orange") }}
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+    <span>Pending NGO registrations</span>
+    <a href="{{ url_for('admin.ngos') }}" class="small">Review all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Organisation</th><th>City</th><th>Phone</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for n in pending_ngos %}
+          <tr>
+            <td>{{ n.org_name }}</td><td>{{ n.city or '-' }}</td><td>{{ n.phone or '-' }}</td>
+            <td>{{ status_badge(n.approval_status) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No pending NGO registrations.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

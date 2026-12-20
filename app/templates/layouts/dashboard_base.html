@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block body %}
+{% from "partials/_macros.html" import nav_item %}
+{% set ep = request.endpoint %}
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-md-3 col-lg-2 px-0 sidebar">
+      <button class="btn btn-sm btn-outline-success d-md-none m-2" type="button"
+              data-bs-toggle="collapse" data-bs-target="#sideMenu">&#9776; Menu</button>
+      <div class="collapse d-md-block" id="sideMenu">
+        <div class="p-3">
+          <div class="small text-uppercase text-muted mb-2">{{ current_user.role }} panel</div>
+          <ul class="nav flex-column">
+            {% if current_user.role == 'admin' %}
+              {{ nav_item("Dashboard", "admin.dashboard", ep == 'admin.dashboard') }}
+              {{ nav_item("Manage users", "admin.users", ep == 'admin.users') }}
+              {{ nav_item("NGO approvals", "admin.ngos", ep == 'admin.ngos') }}
+              {{ nav_item("Donations", "donations.admin_list", ep == 'donations.admin_list') }}
+              {{ nav_item("Food requests", "requests.admin_list", ep == 'requests.admin_list') }}
+              {{ nav_item("Voting activity", "admin.voting", ep == 'admin.voting') }}
+              {{ nav_item("Feedback", "admin.feedback", ep == 'admin.feedback') }}
+              {{ nav_item("Complaints", "admin.complaints", ep == 'admin.complaints') }}
+              {{ nav_item("Reports", "admin.reports", ep == 'admin.reports') }}
+            {% elif current_user.role == 'ngo' %}
+              {{ nav_item("Dashboard", "ngo.dashboard", ep == 'ngo.dashboard') }}
+              {{ nav_item("Profile") }}
+              {{ nav_item("Beneficiaries", "ngo.beneficiaries", ep == 'ngo.beneficiaries') }}
+              {{ nav_item("Food requests", "requests.ngo_list", ep in ['requests.ngo_list', 'requests.new']) }}
+              {{ nav_item("Available donations", "donations.ngo_available", ep == 'donations.ngo_available') }}
+              {{ nav_item("Our donations", "donations.ngo_accepted", ep == 'donations.ngo_accepted') }}
+              {{ nav_item("Menus & voting", "ngo.menus", ep in ['ngo.menus', 'ngo.menu_new', 'ngo.menu_detail']) }}
+              {{ nav_item("Feedback", "ngo.feedback", ep == 'ngo.feedback') }}
+              {{ nav_item("Wastage tracker", "wastage.index", ep == 'wastage.index') }}
+              {{ nav_item("Report a problem", "complaints.new", ep in ['complaints.new', 'complaints.mine']) }}
+            {% elif current_user.role == 'donor' %}
+              {{ nav_item("Dashboard", "user.donor_dashboard", ep == 'user.donor_dashboard') }}
+              {{ nav_item("New donation", "donations.donor_new", ep == 'donations.donor_new') }}
+              {{ nav_item("My donations", "donations.donor_list", ep == 'donations.donor_list') }}
+              {{ nav_item("NGO requests", "requests.donor_view", ep == 'requests.donor_view') }}
+              {{ nav_item("Report a problem", "complaints.new", ep in ['complaints.new', 'complaints.mine']) }}
+            {% elif current_user.role == 'beneficiary' %}
+              {{ nav_item("Dashboard", "user.beneficiary_dashboard", ep == 'user.beneficiary_dashboard') }}
+              {{ nav_item("Today's menu") }}
+              {{ nav_item("My feedback", "user.feedback", ep == 'user.feedback') }}
+              {{ nav_item("Report a problem", "complaints.new", ep in ['complaints.new', 'complaints.mine']) }}
+              {{ nav_item("Announcements") }}
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </aside>
+    <main class="col-md-9 col-lg-10 py-4 px-md-4">
+      {% block panel %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

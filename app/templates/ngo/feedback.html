@@ -1,0 +1,47 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Feedback - FoodBridge{% endblock %}
+{% block panel %}
+<h2 class="h4 mb-3">Meal feedback</h2>
+{% for item in items %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between">
+      <span class="fw-semibold">{{ item.menu.menu_date }} &middot; {{ item.menu.title }}</span>
+      <span class="small text-muted">{{ item.s.count }} response{{ '' if item.s.count == 1 else 's' }} &middot; average {{ item.s.average }} / 5</span>
+    </div>
+    {% if item.s.count %}
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6"><canvas id="rate{{ item.menu.id }}" height="160"></canvas></div>
+        <div class="col-md-6 small">
+          <div>Taste: good {{ item.s.taste[0] }}, average {{ item.s.taste[1] }}, poor {{ item.s.taste[2] }}</div>
+          <div>Spice: too mild {{ item.s.spice[0] }}, just right {{ item.s.spice[1] }}, too spicy {{ item.s.spice[2] }}</div>
+          <div>Quantity: too little {{ item.s.quantity[0] }}, enough {{ item.s.quantity[1] }}, too much {{ item.s.quantity[2] }}</div>
+        </div>
+      </div>
+      {% if item.comments %}
+        <hr><div class="small fw-semibold">Comments</div>
+        <ul class="small mb-0">{% for c in item.comments %}<li>{{ c }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% else %}
+      <div class="card-body text-muted small">No feedback yet.</div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="alert alert-secondary">Feedback appears here after you finalise a menu.</div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  {% for item in items %}{% if item.s.count %}
+  new Chart(document.getElementById('rate{{ item.menu.id }}'), {
+    type: 'bar',
+    data: { labels: ['1★','2★','3★','4★','5★'],
+            datasets: [{ label: 'Ratings', data: {{ item.s.ratings|tojson }}, backgroundColor: '#f57c00' }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  {% endif %}{% endfor %}
+</script>
+{% endblock %}

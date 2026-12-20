@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}FoodBridge - Share Food, Spread Happiness{% endblock %}
+
+{% block body %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1>Share Food, <span class="text-fb-orange">Spread Happiness.</span></h1>
+        <p class="lead mt-3">FoodBridge connects food donors, NGOs and the people they serve. It also helps NGOs plan meals with the community's own preferences and reduce food wastage.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-fb btn-lg">Go to dashboard</a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-fb-orange btn-lg">Register</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success btn-lg">Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-center">
+        <div class="display-1">🍲</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="container">
+    <h2 class="section-title">About Us</h2>
+    <div class="row g-4 mt-1">
+      <div class="col-md-6">
+        <p>FoodBridge is a student project built under the Community Engagement programme of P.E.S. College of Engineering, Chhatrapati Sambhajinagar, Maharashtra.</p>
+        <p>During a field survey with NGOs and food-related establishments, we observed that NGOs usually prepare meals within their own organisations, and that the people they serve have different food and spice preferences.</p>
+      </div>
+      <div class="col-md-6">
+        <p>FoodBridge is designed to support food donations, food requests, daily menu voting, meal feedback and wastage tracking in one place.</p>
+        <p class="text-muted small mb-0">This is a student project for research and demonstration. Real use needs proper verification of NGOs and food-safety procedures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section section-alt">
+  <div class="container">
+    <h2 class="section-title text-center">How It Works</h2>
+    <div class="row g-4 mt-1">
+      <div class="col-md-3"><div class="card step-card"><div class="card-body"><div class="step-num">1</div><h3 class="h6">Register</h3><p class="small mb-0">Donors, beneficiaries and NGOs create an account. NGO accounts are approved by an admin.</p></div></div></div>
+      <div class="col-md-3"><div class="card step-card"><div class="card-body"><div class="step-num">2</div><h3 class="h6">Donate or request</h3><p class="small mb-0">Donors list food. NGOs post what they need.</p></div></div></div>
+      <div class="col-md-3"><div class="card step-card"><div class="card-body"><div class="step-num">3</div><h3 class="h6">Vote on the menu</h3><p class="small mb-0">Beneficiaries vote for meals and spice level. Staff can help those without a phone.</p></div></div></div>
+      <div class="col-md-3"><div class="card step-card"><div class="card-body"><div class="step-num">4</div><h3 class="h6">Give feedback</h3><p class="small mb-0">Ratings and wastage records help NGOs improve meals.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="mission" class="section">
+  <div class="container">
+    <h2 class="section-title">Our Mission</h2>
+    <p class="mt-3">To make community meals more respectful of people's preferences, to connect surplus food with organisations that can use it safely, and to reduce avoidable food wastage.</p>
+    <p class="text-muted small">Votes are a preference indicator only. NGOs still decide the final menu based on budget, ingredients, nutrition, allergies and dietary needs.</p>
+  </div>
+</section>
+
+<section id="donate" class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Food Donation Process</h2>
+    <ol class="mt-3">
+      <li>A donor lists the food with preparation time, storage condition, allergen information and pickup deadline.</li>
+      <li>Approved NGOs see available listings and accept or reject them.</li>
+      <li>Pickup details are shared only with the donor and the accepting NGO.</li>
+      <li>The donation moves through Accepted, Ready for Pickup, Collected and Completed.</li>
+    </ol>
+    <div class="alert alert-warning mb-0"><strong>Food safety:</strong> expired or unsafe food is never eligible. FoodBridge does not certify food safety. Donors and NGOs must follow proper food-handling practice.</div>
+  </div>
+</section>
+
+<section id="ngo" class="section">
+  <div class="container">
+    <h2 class="section-title">NGO Participation</h2>
+    <p class="mt-3">NGOs register with their organisation details and wait for admin approval. Approved NGOs can post food requirements, run menu polls, record meals prepared and leftovers, and view feedback.</p>
+    {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-fb">Register your NGO</a>
+    {% endif %}
+  </div>
+</section>
+
+<section id="contact" class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Contact</h2>
+    <p class="mt-3 mb-1">P.E.S. College of Engineering, Chhatrapati Sambhajinagar, Maharashtra, India.</p>
+    <p class="text-muted small mb-0">Add your team's real contact email here before sharing the site.</p>
+  </div>
+</section>
+{% endblock %}

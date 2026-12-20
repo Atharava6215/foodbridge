@@ -1,0 +1,100 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}{{ d.food_name }} - FoodBridge{% endblock %}
+
+{% block panel %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="h4 mb-1">{{ d.food_name }} {{ status_badge(d.status) }}</h2>
+    <div class="text-muted small">{{ d.category.name }} &middot; {{ d.food_type }} &middot; {{ '%g' % d.quantity }} {{ d.unit }}</div>
+  </div>
+  <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">Back</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">Food safety details</div>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item"><strong>Prepared:</strong> {{ d.prepared_at.strftime('%d %b %Y, %H:%M') }}</li>
+        <li class="list-group-item"><strong>Pickup deadline:</strong> {{ d.pickup_deadline.strftime('%d %b %Y, %H:%M') }}</li>
+        <li class="list-group-item"><strong>Storage:</strong> {{ d.storage_condition }}</li>
+        <li class="list-group-item"><strong>Allergens:</strong> {{ d.allergen_info or 'Not provided (unknown)' }}</li>
+        <li class="list-group-item"><strong>Packaging:</strong> {{ d.packaging_info or '-' }}</li>
+      </ul>
+      <div class="card-footer bg-white small text-muted">Declared by the donor. FoodBridge does not verify or certify food safety. Check the food before accepting it.</div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Pickup</div>
+      {% if show_pickup %}
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item"><strong>Address:</strong> {{ d.pickup_address }}</li>
+          <li class="list-group-item"><strong>Window:</strong> {{ d.pickup_from.strftime('%d %b, %H:%M') }} to {{ d.pickup_to.strftime('%d %b, %H:%M') }}</li>
+        </ul>
+      {% else %}
+        <div class="card-body small text-muted">Pickup address and window are shared with the NGO after it accepts this donation.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if d.images %}
+      <div class="card shadow-sm mb-3"><div class="card-body text-center">
+        {% for img in d.images %}
+          <img src="{{ url_for('donations.image', image_id=img.id) }}" alt="Food photo" class="img-fluid rounded" style="max-height:280px;">
+        {% endfor %}
+      </div></div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body small">
+        <div><strong>NGO:</strong> {{ d.ngo.org_name if d.ngo else 'Not accepted yet' }}</div>
+        {% if d.rejection_reason %}<div class="mt-1"><strong>Reason:</strong> {{ d.rejection_reason }}</div>{% endif %}
+        <div class="text-muted mt-1">Listed {{ d.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+      </div>
+    </div>
+
+    {% if actions.decide %}
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <form method="post" action="{{ url_for('donations.accept', donation_id=d.id) }}" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-success w-100">Accept donation</button>
+        </form>
+        <form method="post" action="{{ url_for('donations.reject', donation_id=d.id) }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="reason" class="form-control form-control-sm" placeholder="Reason" maxlength="255" required>
+          <button class="btn btn-sm btn-outline-danger">Reject</button>
+        </form>
+      </div></div>
+    {% endif %}
+
+    <div class="d-grid gap-2">
+      {% if actions.ready %}
+        <form method="post" action="{{ url_for('donations.ready', donation_id=d.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-fb w-100">Mark ready for pickup</button>
+        </form>
+      {% endif %}
+      {% if actions.collected %}
+        <form method="post" action="{{ url_for('donations.collected', donation_id=d.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-fb w-100">Mark collected</button>
+        </form>
+      {% endif %}
+      {% if actions.completed %}
+        <form method="post" action="{{ url_for('donations.completed', donation_id=d.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-success w-100">Mark completed</button>
+        </form>
+      {% endif %}
+      {% if actions.cancel %}
+        <form method="post" action="{{ url_for('donations.cancel', donation_id=d.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger w-100">Cancel donation</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

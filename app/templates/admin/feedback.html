@@ -1,0 +1,48 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import stat_card %}
+{% block title %}Feedback overview - FoodBridge{% endblock %}
+
+{% block panel %}
+<h2 class="h4 mb-3">Meal feedback overview</h2>
+<div class="row g-3 mb-3">
+  {{ stat_card("fb_total", "Total responses", f.total) }}
+  {{ stat_card("fb_avg", "Average rating", ('%.1f' % f.average) ~ " / 5", "", "orange") }}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">By NGO</div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead><tr><th>NGO</th><th>Responses</th><th>Average</th></tr></thead>
+          <tbody>
+            {% for r in f.by_ngo %}
+              <tr><td>{{ r.name }}</td><td>{{ r.count }}</td><td>{{ '%.1f' % r.average }} / 5</td></tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-4">No feedback yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Ratings given</div>
+      <div class="card-body"><canvas id="ratingChart" height="220"></canvas></div>
+    </div>
+  </div>
+</div>
+<p class="small text-muted mt-3">Individual beneficiary names are not shown here, to protect privacy.</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  new Chart(document.getElementById('ratingChart'), { type: 'bar',
+    data: { labels: ['1★','2★','3★','4★','5★'],
+            datasets: [{ label: 'Ratings', data: {{ f.ratings|tojson }}, backgroundColor: '#f57c00' }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+</script>
+{% endblock %}

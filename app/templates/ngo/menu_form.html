@@ -1,0 +1,38 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}New menu - FoodBridge{% endblock %}
+
+{% macro field(f, help="") %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% block panel %}
+<h2 class="h4 mb-3">New menu poll</h2>
+<div class="card shadow-sm" style="max-width:720px;">
+  <div class="card-body p-4">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.title) }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.menu_date) }}</div>
+        <div class="col-md-6 mb-3">
+          {{ form.meal_type.label(class="form-label") }}
+          {{ form.meal_type(class="form-select") }}
+        </div>
+      </div>
+      {{ field(form.poll_question) }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.voting_start) }}</div>
+        <div class="col-md-6">{{ field(form.voting_end) }}</div>
+      </div>
+      {{ field(form.options_text, "Example: Roti and Bhaji, Khichdi, Pulao, Dal Rice. 2 to 10 options.") }}
+      <button type="submit" class="btn btn-fb">Save as draft</button>
+      <a href="{{ url_for('ngo.menus') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

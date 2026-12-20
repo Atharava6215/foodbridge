@@ -1,0 +1,63 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}New donation - FoodBridge{% endblock %}
+
+{% macro field(f, help="") %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro select(f) %}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {{ f(class="form-select" ~ (" is-invalid" if f.errors else "")) }}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% block panel %}
+<h2 class="h4 mb-3">New food donation</h2>
+<div class="alert alert-warning small" style="max-width:760px;">
+  <strong>Food safety:</strong> list only fresh food that is safe to eat. Expired or unsafe food will be refused.
+  Cooked food must be picked up within 4 hours of preparation. FoodBridge does not certify food safety.
+</div>
+<div class="card shadow-sm" style="max-width:760px;">
+  <div class="card-body p-4">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.food_name) }}
+      <div class="row">
+        <div class="col-md-6">{{ select(form.category_id) }}</div>
+        <div class="col-md-6">{{ select(form.food_type) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ field(form.quantity) }}</div>
+        <div class="col-md-6">{{ select(form.unit) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ field(form.prepared_at) }}</div>
+        <div class="col-md-6">{{ field(form.pickup_deadline) }}</div>
+      </div>
+      {{ select(form.storage_condition) }}
+      {{ field(form.allergen_info, "For example: contains peanuts, milk. Leave empty if unknown.") }}
+      {{ field(form.packaging_info) }}
+      {{ field(form.pickup_address, "Shared only with the NGO that accepts your donation.") }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.pickup_from) }}</div>
+        <div class="col-md-6">{{ field(form.pickup_to) }}</div>
+      </div>
+      {{ field(form.image) }}
+      <div class="form-check mb-3">
+        {{ form.confirm_safety(class="form-check-input") }}
+        {{ form.confirm_safety.label(class="form-check-label") }}
+        {% for e in form.confirm_safety.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-fb">List donation</button>
+      <a href="{{ url_for('donations.donor_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

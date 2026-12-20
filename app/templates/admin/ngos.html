@@ -1,0 +1,59 @@
+{% extends "layouts/dashboard_base.html" %}
+{% from "partials/_macros.html" import status_badge %}
+{% block title %}NGO approvals - FoodBridge{% endblock %}
+
+{% block panel %}
+<h2 class="h4 mb-3">NGO approvals</h2>
+
+<ul class="nav nav-pills mb-3">
+  {% for key, label in [('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('all','All')] %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == key else '' }}" href="{{ url_for('admin.ngos', status=key) }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead><tr><th>Organisation</th><th>Registered by</th><th>City / Phone</th><th>Reg. no.</th><th>Status</th><th style="min-width:260px;">Action</th></tr></thead>
+      <tbody>
+        {% for n in pagination.items %}
+          <tr>
+            <td class="fw-semibold">{{ n.org_name }}</td>
+            <td class="small">{{ n.user.full_name }}<br>{{ n.user.email }}</td>
+            <td class="small">{{ n.city or '-' }}<br>{{ n.phone or '-' }}</td>
+            <td class="small">{{ n.registration_no or '-' }}</td>
+            <td>{{ status_badge(n.approval_status) }}
+              {% if n.rejection_reason %}<div class="small text-muted">{{ n.rejection_reason }}</div>{% endif %}</td>
+            <td>
+              {% if n.approval_status != 'approved' %}
+                <form method="post" action="{{ url_for('admin.approve_ngo', ngo_id=n.id, status=status) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+              {% endif %}
+              {% if n.approval_status != 'rejected' %}
+                <form method="post" action="{{ url_for('admin.reject_ngo', ngo_id=n.id, status=status) }}" class="d-inline-flex gap-1 mt-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input name="reason" class="form-control form-control-sm" placeholder="Reason" maxlength="255" required>
+                  <button class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No NGOs in this list.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+    <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    <div>
+      {% if pagination.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.ngos', status=status, page=pagination.prev_num) }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.ngos', status=status, page=pagination.next_num) }}">Next</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Staff-assisted voting - FoodBridge{% endblock %}
+{% block panel %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="h4 mb-1">Staff-assisted voting</h2>
+    <div class="text-muted small">{{ menu.title }} &middot; {{ menu.poll_question }}</div>
+  </div>
+  <a href="{{ url_for('ngo.menu_detail', menu_id=menu.id) }}" class="btn btn-sm btn-outline-secondary">Back to results</a>
+</div>
+<div class="alert alert-warning small">
+  Enter the choice the person tells you. Every entry is marked <strong>STAFF_ASSISTED</strong> with your account and recorded in the audit log. One vote per person.
+</div>
+{% if not is_open %}
+  <div class="alert alert-secondary">Voting is not open for this menu, so entries are disabled.</div>
+{% endif %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Person</th><th style="min-width:420px;">Vote</th></tr></thead>
+      <tbody>
+        {% for p in people %}
+          <tr>
+            <td>{{ p.display_name }} <span class="small text-muted">({{ p.code }})</span></td>
+            <td>
+              {% if p.id in voted_ids %}
+                <span class="badge text-bg-success">Already voted</span>
+              {% elif is_open %}
+                <form method="post" class="d-flex flex-wrap gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="beneficiary_id" value="{{ p.id }}">
+                  <select name="option_id" class="form-select form-select-sm w-auto" required>
+                    <option value="">Meal...</option>
+                    {% for o in menu.options %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}
+                  </select>
+                  <select name="spice_level" class="form-select form-select-sm w-auto" required>
+                    <option value="">Spice...</option>
+                    {% for s in spice_levels %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-fb">Record</button>
+                </form>
+              {% else %}-{% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2" class="text-center text-muted py-4">No beneficiaries. Add them under Beneficiaries first.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

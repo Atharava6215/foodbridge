@@ -1,0 +1,43 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Complaints - FoodBridge{% endblock %}
+
+{% block panel %}
+<h2 class="h4 mb-3">Complaints</h2>
+<ul class="nav nav-pills mb-3">
+  {% for key in statuses + ('all',) %}
+    <li class="nav-item"><a class="nav-link text-capitalize {{ 'active' if status == key else '' }}" href="{{ url_for('admin.complaints', status=key) }}">{{ key.replace('_', ' ') }}</a></li>
+  {% endfor %}
+</ul>
+
+{% for c in pagination.items %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between">
+      <span class="fw-semibold">{{ c.subject }}</span>
+      <span class="badge text-bg-{{ {'open':'warning','in_review':'info','resolved':'success'}[c.status] }}">{{ c.status.replace('_', ' ') }}</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-2" style="white-space:pre-wrap;">{{ c.body }}</p>
+      <div class="small text-muted mb-2">From {{ c.user.full_name }} ({{ c.user.role }}, {{ c.user.email }}) &middot; {{ c.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+      <form method="post" action="{{ url_for('admin.complaint_status', complaint_id=c.id, status=status) }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" class="form-select form-select-sm w-auto">
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if c.status == s else '' }}>{{ s.replace('_', ' ') }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-sm btn-fb">Update</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">No complaints in this list.</div>
+{% endfor %}
+
+{% if pagination.pages > 1 %}
+  <div class="d-flex justify-content-between">
+    <span class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    <div>
+      {% if pagination.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.complaints', status=status, page=pagination.prev_num) }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.complaints', status=status, page=pagination.next_num) }}">Next</a>{% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
